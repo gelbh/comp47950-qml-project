@@ -50,7 +50,11 @@ The export rewrites tracked files, and `npm run deploy` does not run it. Commit 
 
 ## Deploy
 
-The Worker is `nim-qml`, configured in `wrangler.jsonc` with the `nim.gelbhart.dev` custom domain and single-page-app fallback for client-side routes. With Wrangler logged in to the Cloudflare account that owns `gelbhart.dev`:
+The Worker is `nim-qml`, configured in `wrangler.jsonc` with the `nim.gelbhart.dev` custom domain and single-page-app fallback for client-side routes.
+
+Deploys are automatic. The `nim-web` GitHub Actions workflow (`.github/workflows/nim-web.yml`) runs `npm run check`, `npm test` and `npm run build` on every pull request that touches `apps/nim_web`. On a push to `main` it runs the same checks and then deploys the built site. It needs a `CLOUDFLARE_API_TOKEN` repository secret holding a Cloudflare API token made from the "Edit Cloudflare Workers" template. The workflow can also be started by hand from the Actions tab.
+
+To deploy from a local machine instead, log Wrangler in to the Cloudflare account that owns `gelbhart.dev` and run:
 
 ```bash
 npm run deploy
