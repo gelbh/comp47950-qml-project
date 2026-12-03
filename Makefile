@@ -1,7 +1,7 @@
 PYTHON ?= python3.10
 UV     := uv
 
-.PHONY: env-full env-qiskit env-device run-notebook-full run-notebook-qiskit run-notebook-device mlflow-ui-qiskit run-demo clean-envs
+.PHONY: env-full env-qiskit env-device run-notebook-full run-notebook-qiskit run-notebook-device mlflow-ui-qiskit run-demo run-web clean-envs
 
 # Main notebook stack: Jupyter, MLflow, Qiskit, Aer, IBM Runtime.
 env-full:
@@ -27,6 +27,9 @@ mlflow-ui-qiskit:
 
 run-demo:
 	UV_PROJECT_ENVIRONMENT=.venv-qiskit $(UV) run streamlit run apps/nim_demo/app.py
+
+run-web:
+	cd apps/nim_web && npm install && npm run dev
 
 clean-envs:
 	rm -rf .venv-full .venv-qiskit .venv-device

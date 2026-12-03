@@ -76,11 +76,11 @@ Inference is local statevector simulation (no live hardware; device bars
 use cached pickles). Auto-play uses `time.sleep` so the page pauses
 briefly on purpose between moves.
 
-## Publishing (Streamlit Community Cloud)
+## Publishing
 
-The demo is deployed from this repo on [Streamlit Community Cloud](https://share.streamlit.io/). Demo data lives in **`notebooks/.workflow_cache/`** (tracked in git; parquets, VQC/QSVM payloads, and optional §10 device result pickles).
+The public demo is now the web port in [`apps/nim_web/`](../nim_web/README.md), live at **[nim.gelbhart.dev](https://nim.gelbhart.dev)**. It reads the same data from **`notebooks/.workflow_cache/`** through `apps/nim_web/scripts/export_data.py`, which reuses this app's loaders and figure functions. The Streamlit app still runs locally with `make run-demo`.
 
-**Live app:** [https://nim-quantum-ml.streamlit.app/](https://nim-quantum-ml.streamlit.app/)
+The notes below cover deploying this Streamlit app to [Streamlit Community Cloud](https://share.streamlit.io/), kept for reference. Demo data lives in **`notebooks/.workflow_cache/`** (tracked in git; parquets, VQC/QSVM payloads, and optional §10 device result pickles).
 
 Cloud dependencies are **`apps/nim_demo/environment.yml`** (conda, **Python 3.10**) — not the hashed root `requirements.txt`. The app adds `src/` to `sys.path` so `qml_project` imports without `pip install -e .`.
 
@@ -102,7 +102,7 @@ The export includes project dependencies plus Qiskit (not the notebook/MLflow gr
 
 ### Refresh demo data after re-running the notebook
 
-Re-run cells that print `nim_demo: wrote ...`, plus §8.5 (payload pickles) and §10 (device results) as needed. Commit updated files under `notebooks/.workflow_cache/`, push, then **Reboot app** on Streamlit Cloud.
+Re-run cells that print `nim_demo: wrote ...`, plus §8.5 (payload pickles) and §10 (device results) as needed. Then run `npm run export` and `npm test` in `apps/nim_web/`, commit the updated `notebooks/.workflow_cache/` files together with the regenerated `apps/nim_web/public/data/*.json` and `apps/nim_web/tests/fixtures/parity.json`, and redeploy the web demo (see its README).
 
 ### Post-deploy smoke test
 
