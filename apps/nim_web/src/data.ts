@@ -68,6 +68,8 @@ export function loadData<K extends Key>(key: K): Promise<DataFiles[K]> {
       if (!r.ok) throw new Error(`Could not load ${key}.json (${r.status})`);
       return r.json();
     });
+    // Drop failed loads so a later call can retry instead of reusing the rejection.
+    p.catch(() => cache.delete(key));
     cache.set(key, p);
   }
   return p as Promise<DataFiles[K]>;

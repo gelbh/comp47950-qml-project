@@ -5,7 +5,12 @@ type PlotlyModule = typeof import("plotly.js");
 
 let plotlyPromise: Promise<PlotlyModule> | undefined;
 const loadPlotly = () => {
-  plotlyPromise ??= import("plotly.js-cartesian-dist-min").then((m) => (m.default ?? m) as PlotlyModule);
+  plotlyPromise ??= import("plotly.js-cartesian-dist-min")
+    .then((m) => (m.default ?? m) as PlotlyModule)
+    .catch((err) => {
+      plotlyPromise = undefined;
+      throw err;
+    });
   return plotlyPromise;
 };
 
@@ -44,44 +49,63 @@ function withTheme(layout: Partial<Plotly.Layout>): Partial<Plotly.Layout> {
 export function Plot({ figure, className, label }: { figure: FigureSpec; className?: string; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     const el = ref.current;
     if (!el) return;
-    loadPlotly().then((Plotly) => {
-      if (!live) return;
-      Plotly.react(el, unclipBarText(figure.data), withTheme(figure.layout), {
-        displayModeBar: false,
-        responsive: true,
-        scrollZoom: false,
+    setFailed(false);
+    loadPlotly()
+      .then((Plotly) => {
+        if (!live) return;
+        Plotly.react(el, unclipBarText(figure.data), withTheme(figure.layout), {
+          displayModeBar: false,
+          responsive: true,
+          scrollZoom: false,
+        });
+        setReady(true);
+      })
+      .catch(() => {
+        if (live) setFailed(true);
       });
-      setReady(true);
-    });
     return () => {
       live = false;
     };
-  }, [figure]);
+  }, [figure, attempt]);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      loadPlotly().then((Plotly) => {
-        if (el.isConnected && (el as unknown as { data?: unknown }).data) Plotly.Plots.resize(el);
-      });
+      loadPlotly()
+        .then((Plotly) => {
+          if (el.isConnected && (el as unknown as { data?: unknown }).data) Plotly.Plots.resize(el);
+        })
+        .catch(() => {});
     });
     ro.observe(el);
     return () => {
       ro.disconnect();
-      loadPlotly().then((Plotly) => Plotly.purge(el));
+      loadPlotly()
+        .then((Plotly) => Plotly.purge(el))
+        .catch(() => {});
     };
   }, []);
 
   const height = (figure.layout.height as number | undefined) ?? 360;
   return (
     <div className={`plot ${className ?? ""}`} aria-label={label} role="img" style={{ minHeight: height }}>
-      {!ready && <div className="plot-loading" style={{ height }} />}
+      {!ready && !failed && <div className="plot-loading" style={{ height }} />}
+      {failed && (
+        <div className="plot-error" style={{ height }}>
+          <span>Chart failed to load.</span>
+          <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>
+            Retry
+          </button>
+        </div>
+      )}
       <div ref={ref} />
     </div>
   );

@@ -25,8 +25,6 @@ export function renderMarkdown(src: string, inline = false): string {
 
 export function Markdown({ children, inline, className }: { children: string; inline?: boolean; className?: string }) {
   const html = useMemo(() => renderMarkdown(children, inline), [children, inline]);
-  // biome-ignore lint/security/noDangerouslySetInnerHtml: source text is bundled page copy exported from the repo, not user input
   if (inline) return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
-  // biome-ignore lint/security/noDangerouslySetInnerHtml: source text is bundled page copy exported from the repo, not user input
   return <div className={`md ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

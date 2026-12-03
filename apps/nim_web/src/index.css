@@ -756,6 +756,20 @@ input[type="range"] {
   animation: shimmer 1.4s linear infinite;
 }
 
+.plot-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px dashed #d6d3cc;
+  border-radius: 8px;
+  color: #5b666c;
+  font-size: 14px;
+}
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;

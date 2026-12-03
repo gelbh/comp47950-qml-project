@@ -233,7 +233,6 @@ export function CircuitDiagram({
         style={{ maxWidth: "100%", height: "auto" }}
         role="img"
         aria-label={label}
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: markup is generated locally from numeric gate data
         dangerouslySetInnerHTML={{ __html: svg.body }}
       />
     </div>

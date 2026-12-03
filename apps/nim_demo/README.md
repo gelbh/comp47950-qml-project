@@ -102,7 +102,7 @@ The export includes project dependencies plus Qiskit (not the notebook/MLflow gr
 
 ### Refresh demo data after re-running the notebook
 
-Re-run cells that print `nim_demo: wrote ...`, plus §8.5 (payload pickles) and §10 (device results) as needed. Commit updated files under `notebooks/.workflow_cache/`, then run `npm run export` in `apps/nim_web/` and redeploy the web demo (see its README).
+Re-run cells that print `nim_demo: wrote ...`, plus §8.5 (payload pickles) and §10 (device results) as needed. Then run `npm run export` and `npm test` in `apps/nim_web/`, commit the updated `notebooks/.workflow_cache/` files together with the regenerated `apps/nim_web/public/data/*.json` and `apps/nim_web/tests/fixtures/parity.json`, and redeploy the web demo (see its README).
 
 ### Post-deploy smoke test
 

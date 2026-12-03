@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 
 export function Metric({ label, value, tone }: { label: string; value: ReactNode; tone?: "good" | "bad" | "muted" }) {
@@ -89,28 +89,50 @@ export function DataTable({
   );
 }
 
+/** Next index for arrow/Home/End keys in a roving-tabindex group (wraps), or undefined for other keys. */
+function rovingIndex(key: string, current: number, count: number): number | undefined {
+  if (key === "ArrowRight" || key === "ArrowDown") return (current + 1) % count;
+  if (key === "ArrowLeft" || key === "ArrowUp") return (current - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return undefined;
+}
+
 export function Tabs({ tabs, initial }: { tabs: { label: string; render: () => ReactNode }[]; initial?: string }) {
   const id = useId();
   const [active, setActive] = useState(initial ?? tabs[0]?.label);
   const current = tabs.find((t) => t.label === active) ?? tabs[0];
+  const currentIndex = tabs.indexOf(current);
+  const listRef = useRef<HTMLDivElement>(null);
+  const tabId = (i: number) => `${id}-tab-${i}`;
+  const panelId = `${id}-panel`;
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const next = rovingIndex(e.key, currentIndex, tabs.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    setActive(tabs[next].label);
+    listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
   return (
     <div className="tabs">
-      <div className="tab-list" role="tablist">
-        {tabs.map((t) => (
+      <div className="tab-list" role="tablist" ref={listRef} onKeyDown={onKeyDown}>
+        {tabs.map((t, i) => (
           <button
             key={t.label}
             role="tab"
             type="button"
-            id={`${id}-${t.label}`}
-            aria-selected={t.label === current.label}
-            className={t.label === current.label ? "active" : ""}
+            id={tabId(i)}
+            aria-selected={t === current}
+            aria-controls={panelId}
+            tabIndex={t === current ? 0 : -1}
+            className={t === current ? "active" : ""}
             onClick={() => setActive(t.label)}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <div className="tab-panel" role="tabpanel" aria-labelledby={`${id}-${current.label}`}>
+      <div className="tab-panel" role="tabpanel" id={panelId} aria-labelledby={tabId(currentIndex)}>
         {current.render()}
       </div>
     </div>
@@ -133,13 +155,25 @@ export function Segmented<T extends string>({
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      <div className="segmented" role="radiogroup" aria-label={label}>
+      <div
+        className="segmented"
+        role="radiogroup"
+        aria-label={label}
+        onKeyDown={(e) => {
+          const next = rovingIndex(e.key, Math.max(0, options.indexOf(value)), options.length);
+          if (next === undefined) return;
+          e.preventDefault();
+          onChange(options[next]);
+          e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+        }}
+      >
         {options.map((o) => (
           <button
             key={o}
             type="button"
             role="radio"
             aria-checked={o === value}
+            tabIndex={o === value ? 0 : -1}
             className={o === value ? "active" : ""}
             onClick={() => onChange(o)}
           >

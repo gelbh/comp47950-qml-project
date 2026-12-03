@@ -18,7 +18,7 @@ Every model runs in the browser. The VQC is a small statevector simulator, the Q
 
 ## Develop
 
-Node 20.19 or later (required by Vite 8):
+Node 20.19+ (20.x) or 22.12+, as required by Vite 8:
 
 ```bash
 cd apps/nim_web
@@ -45,6 +45,8 @@ npm test
 ```
 
 `npm test` must pass after an export. A failure means the TypeScript inference no longer matches the Python models, for example after a change to the circuit layout or feature set.
+
+The export rewrites tracked files, and `npm run deploy` does not run it. Commit `public/data/*.json` and `tests/fixtures/parity.json` together with the updated `notebooks/.workflow_cache/` files, then deploy. A deploy from a checkout without those commits would publish the old data.
 
 ## Deploy
 

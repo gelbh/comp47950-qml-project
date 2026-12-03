@@ -53,7 +53,7 @@ export function ExplanationPanel({ models }: { models: ModelBundle }) {
 
   return (
     <section className="card panel" aria-label="Model explanation">
-      <Tabs key={pipeline ?? "none"} tabs={tabs} />
+      <Tabs tabs={tabs} />
     </section>
   );
 }
